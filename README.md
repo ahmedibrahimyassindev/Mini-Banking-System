@@ -1,58 +1,257 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mini Banking System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A backend-focused mini banking system built with Laravel. The project simulates core banking operations including authentication, bank accounts, deposits, withdrawals, transfers, transaction history, double-entry ledger accounting, beneficiaries, audit logs, Docker infrastructure, and Swagger API documentation.
 
-## About Laravel
+This project is intended for learning and portfolio use. It is not a production banking platform and must not be used to process real money.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- User registration and login with Laravel Sanctum tokens
+- Customer and admin roles
+- Multiple bank accounts per customer
+- Checking and savings accounts
+- Account statuses: active, frozen, closed
+- Deposits with ledger entries
+- Withdrawals with balance validation, fees, and daily limits
+- Transfers with idempotency keys, row locking, fees, and daily limits
+- Double-entry ledger records
+- Transaction history with filters
+- Beneficiary management
+- Audit logging for sensitive account operations
+- Swagger/OpenAPI documentation
+- Docker Compose stack with PostgreSQL, Redis, Kafka, Kafka UI, and queue worker
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- PHP 8.3
+- Laravel 13
+- Laravel Sanctum
+- PostgreSQL
+- Redis
+- Kafka
+- Docker / Docker Compose
+- L5 Swagger
+- PHPUnit
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Local URLs
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+After starting Docker Compose:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- API: `http://localhost:8000`
+- Swagger UI: `http://localhost:8000/api/documentation`
+- Kafka UI: `http://localhost:8080`
+- PostgreSQL: `localhost:5432`
+- Redis: `localhost:6379`
 
-## Agentic Development
+## Getting Started
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Clone the repository:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/ahmedibrahimyassindev/Mini-Banking-System.git
+cd Mini-Banking-System
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Start the full Docker stack:
 
-## Contributing
+```bash
+docker compose up -d --build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The app container runs:
 
-## Code of Conduct
+- Composer install when needed
+- Laravel config clear
+- Database migrations
+- Swagger documentation generation
+- Laravel development server on port `8000`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Check running containers:
 
-## Security Vulnerabilities
+```bash
+docker compose ps
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+View app logs:
+
+```bash
+docker compose logs -f app
+```
+
+Stop the stack:
+
+```bash
+docker compose down
+```
+
+## Environment
+
+The Docker setup uses these default services:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=postgres
+DB_PORT=5432
+DB_DATABASE=mini_banking
+DB_USERNAME=banking
+DB_PASSWORD=banking
+
+CACHE_STORE=redis
+REDIS_HOST=redis
+REDIS_PORT=6379
+```
+
+For local non-Docker development, update `.env` to match your local database and Redis hosts.
+
+## API Overview
+
+Base URL:
+
+```text
+/api/v1
+```
+
+Authentication:
+
+```http
+POST /register
+POST /login
+POST /logout
+GET  /profile
+```
+
+Accounts:
+
+```http
+GET    /accounts
+POST   /accounts
+GET    /accounts/{id}
+PATCH  /accounts/{id}
+POST   /accounts/{id}/freeze
+POST   /accounts/{id}/unfreeze
+POST   /accounts/{id}/deposit
+POST   /accounts/{id}/withdraw
+```
+
+Transfers:
+
+```http
+POST /transfers
+GET  /transfers/{reference}
+```
+
+Transactions:
+
+```http
+GET /transactions
+GET /transactions/{reference}
+```
+
+Beneficiaries:
+
+```http
+GET    /beneficiaries
+POST   /beneficiaries
+DELETE /beneficiaries/{id}
+```
+
+## Example Requests
+
+Register:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ahmed Ali","email":"ahmed@example.com","password":"password123"}'
+```
+
+Create account:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/accounts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"account_type":"CHECKING","currency":"EGP"}'
+```
+
+Deposit:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/accounts/1/deposit \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Idempotency-Key: 87c5c6a0-3de9-4db7-a9e8-39153b453af2" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":5000,"currency":"EGP"}'
+```
+
+Transfer:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/transfers \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Idempotency-Key: 0f5af223-2b9d-497f-84de-f3a33fb39325" \
+  -H "Content-Type: application/json" \
+  -d '{"from_account":"ACC-10000001","to_account":"ACC-10000002","amount":1000,"currency":"EGP"}'
+```
+
+## Financial Integrity
+
+Money movement is handled inside database transactions. Critical account rows are locked with `lockForUpdate()` to reduce race-condition risk during deposits, withdrawals, and transfers.
+
+Every successful money movement creates ledger entries containing:
+
+- Transaction ID
+- Account ID
+- Entry type: `DEBIT` or `CREDIT`
+- Amount and currency
+- Balance before
+- Balance after
+
+Financial endpoints support the `Idempotency-Key` header so retried requests can return the original transaction instead of creating duplicate financial records.
+
+## Testing
+
+Run tests inside the app container:
+
+```bash
+docker compose exec app php artisan test
+```
+
+Or locally:
+
+```bash
+php artisan test
+```
+
+## Useful Commands
+
+Generate Swagger docs:
+
+```bash
+php artisan l5-swagger:generate
+```
+
+Run migrations:
+
+```bash
+php artisan migrate
+```
+
+Open a shell in the app container:
+
+```bash
+docker compose exec app sh
+```
+
+## Roadmap
+
+- Add dedicated feature tests for authentication and banking flows
+- Add transfer reversal/refund endpoints
+- Add reconciliation command
+- Add Kafka producers and consumers for banking events
+- Add fraud detection rules
+- Add admin dashboard endpoints
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-source and available for educational purposes.
